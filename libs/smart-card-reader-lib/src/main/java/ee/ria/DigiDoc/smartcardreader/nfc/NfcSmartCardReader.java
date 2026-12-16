@@ -11,10 +11,9 @@ import android.nfc.tech.IsoDep;
 
 import androidx.annotation.NonNull;
 
-import org.bouncycastle.util.encoders.Hex;
-
 import java.io.IOException;
 import java.security.GeneralSecurityException;
+import java.util.Locale;
 
 import ee.ria.DigiDoc.smartcardreader.ApduResponseException;
 import ee.ria.DigiDoc.smartcardreader.CardConnectionLostException;
@@ -111,7 +110,9 @@ public class NfcSmartCardReader extends SmartCardReader {
      */
     protected byte[] transmit(byte[] apdu) throws SmartCardReaderException {
         try {
-            LoggingUtil.Companion.debugLog(TAG, Hex.toHexString(apdu), null);
+            LoggingUtil.Companion.debugLog(TAG, String.format(Locale.ROOT,
+                    "C-APDU: 0x%02X 0x%02X 0x%02X 0x%02X, %d bytes",
+                    apdu[0], apdu[1], apdu[2], apdu[3], apdu.length), null);
             return card.transceive(apdu);
         } catch (IOException ex) {
             throw readerException(ex);
