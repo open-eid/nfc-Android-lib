@@ -42,9 +42,9 @@ NFC-ID teek peab võimaldama kaardilt isikuandmete lugemist. Minimaalselt vajali
 
 ### Kaardi haldamine
 
-NFC-ID teek peab võimaldama PIN1 ja PIN2 loendurite lugemist.
+NFC-ID teek võimaldab PIN1, PIN2 ja PUK loendurite lugemist, PIN1 ja PIN2 koodide muutmist ning PIN1 ja PIN2 koodi lahtiblokeerimist ja muutmist PUK koodiga. Kõik need toimingud käivad üle PACE tunneli.
 
-ID-kaardi spetsifikatsiooni kohaselt on võimalik ka PUK loenduri lugemine ning PIN1, PIN2 ja PUK koodide muutmine. Need funktsionaalsused ei ole NFC-ID teegi skoobis.
+PUK koodi muutmine on toetatud IDEMIA kaartidel. Thales kaardi puhul teek PUK koodi muutmist ei toeta (`changeCode` viskab erindi).
 
 ### Sertifikaatide lugemine
 
@@ -80,11 +80,6 @@ NFC-ID teek on vahesamm teel eraldiseisva eID rakenduse suunas. Teegi kasutamine
 ![](./model/id_card_over_nfc_embedded_api.png)
 
 ### Lahtiütlused
-
-NFC-ID teek ei realiseeri kõiki ID-kaardi poolt toetatud funktsionaalsuseid, täpsemalt peame silmas järgmist:
-
--   PIN/PUK koodide muutmine
--   Dekrüpteerimine
 
 NFC-ID teek vahendab suhtlust ID-kaardiga. Sisendandmete ettevalmistamine (nt. räsimine) on rakenduste ülesanne, väljundandmete pakendamine (nt. ASiCe) on rakenduste ülesanne.
 
@@ -133,7 +128,7 @@ Tuleb pidada silmas, et 100% ühilduvuse saavutamine ei osutunud võimalikuks. L
 
 `smart-card-reader-lib` on RIA MOPP-Android päritolu. Algselt oli tegu teegiga, mis pakkus abstraktset `SmartCardReader` liidest ning `SmartCardReaderManager` klassi, mis Android API vahendusel USB ühendusi monitooris ning ID-kaardi ühendumise tuvastas. Teek sisaldas tuge ACS ja Identiv kaardilugejatele.
 
-USB liidese spetsiifiline kood ning ACS ja Identiv kaardilugejate tugi on teegist eemaldatud. Teek realiseerib ainult NFC-spetsiifilised klassid `NfcSmartCardReaderManager` ja `NfcSmartCardReader`, mis jagavad `SmartCardReader` abstraktsiooni ja erindeid. NFC ühenduse hoidmine eeldab kasutajalt füüsilist pingutust ning kaardiga suhelda saab alles peale PACE tunneli loomist.
+USB liidese spetsiifiline kood ning ACS ja Identiv kaardilugejate tugi on teegist eemaldatud. Teek realiseerib ainult NFC-spetsiifilised klassid `NfcSmartCardReaderManager` ja `NfcSmartCardReader`, mis jagavad `SmartCardReader` abstraktsiooni ja erindeid. NFC ühenduse hoidmiseks peab kasutaja hoidma kaarti vastu seadme NFC antenni ning kaardiga saab suhelda alles pärast PACE tunneli loomist.
 
 Klass `NfcSmartCardReaderManager` on liidestumise alguspunkt integreerijale - selle klassi instantsi abil tuvastatakse seadme NFC toe olemasolu ning olek ja reageeritakse NFC võimelise ID-kaardi ilmumisele seadme kuuldeulatusse. Viimaseks otstarbeks on realiseeritud Android NFC liidese spetsiifilised *callbackid* ning integraator peab enda koodis keskenduma ennekõike ID-kaardi funktsionaalsuse kasutamisele, mitte Androidi ja ID-kaardi septsiifikale.
 
@@ -157,7 +152,7 @@ Klassid `ThalesWithPace` ja `IdemiaWithPace` realiseerivad ID-kaardi aspektid, m
 * C-APDU sõnumite krüpteerimine ja MACimine - DO85, DO87, DO97 ning DO8E andmeobjektide loomine
 * R-APDU sõnumite dekrüpteerimine ja verifitseerimine - DO85, DO87, DO99 ning DO8E andmeobjektide töötlemine
 
-Kuigi kõik baasklasside poolt pakutavad funktsioonid on `WithPace` klasside poolt SM sõnumiteks teisendatavad, ei pruugi kogu kaardi funktsionaalsus olla üle NFC toetatud - nt. PUK koodide muutmine vms.
+Kõik baasklasside poolt pakutavad funktsioonid on `WithPace` klasside poolt SM sõnumiteks teisendatavad ja kasutatavad üle NFC.
 
 
 

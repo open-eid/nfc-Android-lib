@@ -208,9 +208,9 @@ class CardReaderFragment : Fragment() {
                     val signerCert = card.certificate(CertificateType.SIGNING)
                     debugLog(logTag, Base64.toBase64String(signerCert))
                     signature = container.prepareWebSignature(signerCert, Utils.signatureProfile)
-                    val dataToSign = signature.dataToSign()
-                    val pin2 = arguments?.getByteArray("pin2")
-                    val signatureArray = card.calculateSignature(pin2!!, dataToSign!!, true)
+                    val dataToSign = requireNotNull(signature.dataToSign()) { "No data to sign" }
+                    val pin2 = requireNotNull(arguments?.getByteArray("pin2")) { "PIN2 missing" }
+                    val signatureArray = card.calculateSignature(pin2, dataToSign, true)
                     debugLog(logTag, String.format("%s", Hex.toHexString(signatureArray)))
                     addSignature(signatureArray)
                     setReaderResult(R.drawable.success)
@@ -316,21 +316,14 @@ class CardReaderFragment : Fragment() {
     }
 
     private fun exceptionToast(ex: SmartCardReaderException) {
-        if (ex is CodeVerificationException) {
-            Toast.makeText(requireContext(), ex.message!!, Toast.LENGTH_SHORT).show()
-        } else if (ex is PaceTunnelException) {
-            Toast.makeText(requireContext(), "Wrong CAN", Toast.LENGTH_SHORT).show()
-        } else if (ex is NotSupportedException) {
-            Toast.makeText(requireContext(), "Card not supported", Toast.LENGTH_SHORT).show()
-        } else if (ex is ApduResponseException) {
-            Toast.makeText(requireContext(), "Error communicating with card", Toast.LENGTH_SHORT).show()
+        val message = when (ex) {
+            is CodeVerificationException -> ex.message ?: "Wrong PIN"
+            is PaceTunnelException -> "Wrong CAN"
+            is NotSupportedException -> "Card not supported"
+            is ApduResponseException -> "Error communicating with card"
+            is CardConnectionLostException -> "Tag was lost"
+            else -> ex.message ?: "Error communicating with card"
         }
-        else {
-            if (ex is CardConnectionLostException) {
-                Toast.makeText(requireContext(), "Tag was lost", Toast.LENGTH_SHORT).show()
-            } else {
-                Toast.makeText(requireContext(), ex.message!!, Toast.LENGTH_SHORT).show()
-            }
-        }
+        Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
     }
 }

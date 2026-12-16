@@ -63,7 +63,8 @@ class IdemiaPersonalDataParser {
         try {
             return LocalDate.parse(expiryDateString, DATE_FORMAT);
         } catch (Exception e) {
-            LoggingUtil.Companion.errorLog(TAG, String.format("Could not parse expiry date %s", expiryDateString), e);
+            LoggingUtil.Companion.errorLog(TAG,
+                    "Could not parse expiry date: " + e.getClass().getSimpleName(), null);
             return null;
         }
     }
@@ -79,7 +80,8 @@ class IdemiaPersonalDataParser {
 
             return LocalDate.parse(dateOfBirthString, DATE_FORMAT);
         } catch (Exception e) {
-            LoggingUtil.Companion.errorLog(TAG, String.format("Could not parse date of birth %s", dateAndPlaceOfBirthString), e);
+            LoggingUtil.Companion.errorLog(TAG,
+                    "Could not parse date of birth: " + e.getClass().getSimpleName(), null);
             return null;
         }
     }
@@ -102,7 +104,8 @@ class IdemiaPersonalDataParser {
         try {
             return DateOfBirthUtil.parseDateOfBirth(personalCode);
         } catch (DateTimeException e) {
-            LoggingUtil.Companion.errorLog(TAG, "Invalid personal code birth of date", e);
+            LoggingUtil.Companion.errorLog(TAG,
+                    "Could not parse date of birth from personal code: " + e.getClass().getSimpleName(), null);
             throw new IllegalArgumentException("Invalid personal code");
         }
     }

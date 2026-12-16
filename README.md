@@ -298,39 +298,37 @@ The following example demonstrates exception handling during the ID card communi
 
 ```kotlin
 private fun exceptionHandler(ex: SmartCardReaderException) {
-    if (ex is NotSupportedException) {
-        ...
-    } else if (ex is CodeVerificationException) {
-        ...
-    } else if (ex is PaceTunnelException) {
-        ...
-    } else if (ex is IdCardException) {
-        ...
-    } else if (ex is ApduResponseException) {
-        ...
-    } else {
-        if (ex.cause is TagLostException) {
-            ...
-        } else {
-            ...
-        }
+    when (ex) {
+        is NotSupportedException -> ...
+        is CodeVerificationException -> ...
+        is CodeNotActivatedException -> ...
+        is PaceTunnelException -> ...
+        is IdCardException -> ...
+        is CardConnectionLostException -> ...
+        is ApduResponseException -> ...
+        else -> ...
     }
 }
 ```
 
-* **Line 1:** `ee.ria.DigiDoc.smartcardreader.SmartCardReaderException` – base exception from which all ID card–related exceptions inherit.
-* **Line 2:** `ee.ria.DigiDoc.idcard.NotSupportedException` – thrown by `TokenWithPace.create(...)` when either:
+`when` picks the first matching branch, so subclasses must come before their parent:
+`CodeVerificationException` and `CodeNotActivatedException` extend `IdCardException`.
+
+* `ee.ria.DigiDoc.smartcardreader.SmartCardReaderException` – base exception from which all ID card–related exceptions inherit.
+* `ee.ria.DigiDoc.idcard.NotSupportedException` – thrown by `TokenWithPace.create(...)` when either:
   (a) the detected card's ATR/ATS does not match any supported model (e.g. attempting to read a non-Estonian / non-Latvian / non-Thales ID card), or
   (b) the detected `CardType` is not in the `TokenWithPaceConfig.allowedCardTypes()` passed to `create()` — for example, an integrator scoped to `{ID1, THALES}` will get this when tapping a `LATVIA_IDEMIA` card.
   Catch this case separately to show the user a "card not supported" message rather than a generic communication error.
-* **Line 4:** `ee.ria.DigiDoc.idcard.CodeVerificationException` – specific exception indicating that the PIN1 or PIN2 used for authorization was incorrect.
-  The exception includes information on how many attempts remain before the PIN becomes locked.
-* **Line 6:** `ee.ria.DigiDoc.idcard.PaceTunnelException` – specific exception indicating that the establishment of a secure communication channel between the card and the device has failed.
+* `ee.ria.DigiDoc.idcard.CodeVerificationException` – specific exception indicating that the entered PIN1, PIN2 or PUK was incorrect.
+  `getType()` tells which code it was and `getRetries()` how many attempts remain before that code becomes locked.
+* `ee.ria.DigiDoc.idcard.CodeNotActivatedException` – the PIN has not been activated on the card yet (Thales PIN2).
+* `ee.ria.DigiDoc.idcard.PaceTunnelException` – specific exception indicating that the establishment of a secure communication channel between the card and the device has failed.
   Most likely, the issue is caused by an incorrect CAN code.
-* **Line 8:** `ee.ria.DigiDoc.idcard.IdCardException` – general exception class for ID card-specific errors that don't fall into other categories.
-* **Line 10:** `ee.ria.DigiDoc.smartcardreader.ApduResponseException` – exception indicating an error in the ID card's APDU communication protocol.
-* **Line 13:** `android.nfc.TagLostException` – exception indicating that the NFC connection between the card and the device was lost.
-* **Line 15:** Any other unexpected exception that triggered the `SmartCardReaderException`.   
+* `ee.ria.DigiDoc.idcard.IdCardException` – general exception class for ID card-specific errors that don't fall into other categories.
+* `ee.ria.DigiDoc.smartcardreader.CardConnectionLostException` – the NFC connection between the card and the device was lost (wraps `android.nfc.TagLostException`).
+* `ee.ria.DigiDoc.smartcardreader.ApduResponseException` – exception indicating an error in the ID card's APDU communication protocol.
+  When reading a certificate, it can instead be the `cause` of a plain `SmartCardReaderException`.
+* `else` – any other unexpected `SmartCardReaderException`.
 
 ---
 
